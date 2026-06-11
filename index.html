@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zhangjiaokou 3D Parallax Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #040d0d;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .cinzel-font {
+            font-family: 'Cinzel', serif;
+        }
+        .parallax-container {
+            perspective: 2300px;
+        }
+        .parallax-layer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 115vw;
+            height: 115vh;
+            will-change: transform;
+            transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+        .interactive-layer {
+            pointer-events: auto;
+        }
+        .mist-cloud {
+            animation: drift 60s linear infinite;
+        }
+        @keyframes drift {
+            0% { transform: translateX(-10%); }
+            50% { transform: translateX(10%); }
+            100% { transform: translateX(-10%); }
+        }
+        .glow-effect {
+            box-shadow: 0 0 50px rgba(74, 222, 128, 0.15);
+        }
+        .glass-panel {
+            background: rgba(4, 20, 20, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="w-screen h-screen relative flex flex-col justify-between overflow-hidden">
+
+    <div class="absolute inset-0 w-full h-full bg-gradient-to-t from-[#030909] to-[#081a1a] z-0 transition-colors duration-1000" id="atmosphere-bg"></div>
+
+    <header class="w-full px-6 md:px-12 py-6 flex justify-between items-center z-50 relative pointer-events-none">
+        <div class="flex flex-col pointer-events-auto cursor-pointer">
+            <span class="cinzel-font text-white text-xl md:text-2xl font-bold tracking-[0.2em] hover:text-emerald-400 transition-colors">ZHANGJIAKOU</span>
+            <span class="text-[9px] text-emerald-400 tracking-[0.5em] uppercase font-semibold">3D Parallax Portal</span>
+        </div>
+        <div class="hidden md:flex gap-8 text-xs tracking-widest text-emerald-100/70 font-semibold uppercase pointer-events-auto">
+            <a href="#" class="hover:text-white transition-colors duration-300">Exploration</a>
+            <a href="#" class="hover:text-white transition-colors duration-300">UNESCO Site</a>
+            <a href="#" class="hover:text-white transition-colors duration-300">History</a>
+        </div>
+        <div class="pointer-events-auto">
+            <button id="toggle-audio" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center text-white hover:text-emerald-400 hover:scale-105 transition-all">
+                <svg id="audio-icon-on" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 9V15H10L15 20V4L10 9H6ZM16.5 12C16.5 10.23 15.48 8.71 14 8V16C15.48 15.29 16.5 13.77 16.5 12ZM14 3.23V5.29C16.89 6.15 19 8.83 19 12C19 15.17 16.89 17.85 14 18.71V20.77C18.01 19.86 21 16.28 21 12C21 7.72 18.01 4.14 14 3.23Z"/></svg>
+                <svg id="audio-icon-off" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="absolute inset-0 w-full h-full overflow-hidden z-10 parallax-container" id="parallax-viewport">
+
+        <div class="parallax-layer flex items-center justify-center" data-speedx="0.02" data-speedy="0.02" data-speedz="0.1" data-rotation="0.01">
+            <svg class="w-[120%] h-[120%] object-cover opacity-80" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="sky-glow" cx="50%" cy="40%" r="50%">
+                        <stop offset="0%" class="sky-center-stop" stop-color="#205c5c" stop-opacity="0.6" />
+                        <stop offset="100%" class="sky-outer-stop" stop-color="#040d0d" stop-opacity="1" />
+                    </radialGradient>
+                </defs>
+                <rect width="1440" height="900" fill="url(#sky-glow)"/>
+                <circle cx="720" cy="350" r="180" class="sun-glow" fill="#d1fae5" opacity="0.15" filter="blur(60px)" />
+                <circle cx="720" cy="350" r="60" class="sun-core" fill="#ffffff" opacity="0.3" filter="blur(10px)" />
+            </svg>
+        </div>
+
+        <div class="parallax-layer flex items-center justify-center mist-cloud" data-speedx="0.04" data-speedy="0.03" data-speedz="0.25" data-rotation="0.02">
+            <svg class="w-full h-full opacity-30" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-100 250 C100 230, 200 280, 400 240 C600 200, 800 270, 1000 230 C1200 190, 1400 260, 1600 220 L1600 900 L-100 900 Z" class="mist-fill" fill="url(#mist-gradient-1)" opacity="0.4"/>
+                <defs>
+                    <linearGradient id="mist-gradient-1" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#2d5a5a" stop-opacity="0.5"/>
+                        <stop offset="100%" stop-color="#040d0d" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <div class="parallax-layer flex items-center justify-center" data-speedx="0.07" data-speedy="0.05" data-speedz="0.4" data-rotation="0.04">
+            <svg class="w-full h-full" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="peak-grad-far" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" class="far-peak-top" stop-color="#143b3b" />
+                        <stop offset="100%" class="far-peak-bottom" stop-color="#040d0d" />
+                    </linearGradient>
+                </defs>
+                <path d="M120 600 L240 320 L350 480 L490 260 L620 520 L750 350 L890 580 L1020 300 L1150 510 L1280 230 L1400 650 L1600 900 L-100 900 Z" fill="url(#peak-grad-far)"/>
+                <path d="M220 350 L240 320 L270 380 Z" fill="#205454" opacity="0.3"/>
+                <path d="M470 300 L490 260 L515 320 Z" fill="#205454" opacity="0.3"/>
+                <path d="M1000 340 L1020 300 L1050 360 Z" fill="#205454" opacity="0.3"/>
+                <path d="M1260 270 L1280 230 L1310 290 Z" fill="#205454" opacity="0.3"/>
+            </svg>
+        </div>
+
+        <div class="parallax-layer flex items-center justify-center mist-cloud" style="animation-duration: 45s;" data-speedx="0.1" data-speedy="0.07" data-speedz="0.6" data-rotation="0.06">
+            <svg class="w-full h-full opacity-40" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-100 450 C200 420, 300 500, 600 440 C900 380, 1100 480, 1300 420 C1500 360, 1600 450, 1700 400 L1700 900 L-100 900 Z" class="mist-fill" fill="url(#mist-gradient-2)"/>
+                <defs>
+                    <linearGradient id="mist-gradient-2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#3b7373" stop-opacity="0.4"/>
+                        <stop offset="60%" stop-color="#081e1e" stop-opacity="0.8"/>
+                        <stop offset="100%" stop-color="#040d0d" stop-opacity="1"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <div class="parallax-layer flex items-center justify-center" data-speedx="0.14" data-speedy="0.1" data-speedz="0.8" data-rotation="0.09">
+            <svg class="w-[105%] h-[105%]" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="peak-grad-mid" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" class="mid-peak-top" stop-color="#124a4a"/>
+                        <stop offset="100%" class="mid-peak-bottom" stop-color="#030a0a"/>
+                    </linearGradient>
+                </defs>
+                <path d="M-50 900 L80 450 L190 620 L290 380 L420 590 L560 310 L700 580 L840 280 L960 510 L1090 340 L1230 630 L1360 410 L1500 900 Z" fill="url(#peak-grad-mid)"/>
+                <circle cx="290" cy="380" r="4" fill="#307d7d"/>
+                <line x1="290" y1="380" x2="285" y2="370" stroke="#307d7d" stroke-width="2"/>
+                <line x1="290" y1="380" x2="295" y2="372" stroke="#307d7d" stroke-width="2"/>
+                <circle cx="560" cy="310" r="5" fill="#307d7d"/>
+                <line x1="560" y1="310" x2="554" y2="295" stroke="#307d7d" stroke-width="2"/>
+                <line x1="560" y1="310" x2="567" y2="298" stroke="#307d7d" stroke-width="2"/>
+                <circle cx="840" cy="280" r="5" fill="#307d7d"/>
+                <line x1="840" y1="280" x2="835" y2="265" stroke="#307d7d" stroke-width="2"/>
+                <line x1="840" y1="280" x2="846" y2="268" stroke="#307d7d" stroke-width="2"/>
+            </svg>
+        </div>
+
+        <div class="parallax-layer flex flex-col items-center justify-center text-center px-4" data-speedx="0.18" data-speedy="0.14" data-speedz="1.1" data-rotation="0.12">
+            <span class="text-xs md:text-sm tracking-[0.8em] text-emerald-400 font-semibold mb-3 uppercase drop-shadow-lg">Mystical Landscapes of China</span>
+            <h1 class="cinzel-font text-5xl md:text-8xl font-black text-white tracking-[0.18em] leading-none drop-shadow-[0_15px_15px_rgba(0,0,0,0.8)]">
+                ZHANGJIAKOU
+            </h1>
+            <div class="w-16 md:w-24 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent mt-6 mb-4"></div>
+            <p class="text-[10px] md:text-xs text-emerald-100/60 uppercase tracking-[0.4em] max-w-md mx-auto leading-relaxed">
+                Pillars of heaven veiling in celestial mists
+            </p>
+        </div>
+
+        <div class="parallax-layer flex items-center justify-center mist-cloud" style="animation-duration: 30s;" data-speedx="0.21" data-speedy="0.17" data-speedz="1.3" data-rotation="0.15">
+            <svg class="w-full h-full opacity-50" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-100 600 C150 550, 350 640, 650 570 C950 500, 1150 630, 1350 560 C1550 490, 1600 600, 1700 550 L1700 900 L-100 900 Z" class="mist-fill" fill="url(#mist-gradient-3)"/>
+                <defs>
+                    <linearGradient id="mist-gradient-3" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#4f9494" stop-opacity="0.35"/>
+                        <stop offset="50%" stop-color="#0a2929" stop-opacity="0.8"/>
+                        <stop offset="100%" stop-color="#030909" stop-opacity="1"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <div class="parallax-layer flex items-center justify-center" data-speedx="0.25" data-speedy="0.2" data-speedz="1.6" data-rotation="0.2">
+            <svg class="w-[110%] h-[110%]" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="peak-grad-near" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" class="near-peak-top" stop-color="#0d5252"/>
+                        <stop offset="100%" class="near-peak-bottom" stop-color="#020707"/>
+                    </linearGradient>
+                </defs>
+                <path d="M-80 900 L50 350 L160 580 L290 280 L400 540 L540 220 L680 520 L810 190 L950 490 L1100 240 L1250 560 L1380 170 L1550 900 Z" fill="url(#peak-grad-near)"/>
+                <path d="M50 350 L35 450 L65 420 Z" fill="#063838" opacity="0.4"/>
+                <path d="M290 280 L275 380 L305 360 Z" fill="#063838" opacity="0.4"/>
+                <path d="M540 220 L520 340 L555 310 Z" fill="#063838" opacity="0.4"/>
+                <path d="M810 190 L790 320 L825 290 Z" fill="#063838" opacity="0.4"/>
+                <path d="M1380 170 L1360 290 L1395 260 Z" fill="#063838" opacity="0.4"/>
+            </svg>
+        </div>
+
+        <div class="parallax-layer flex items-center justify-center" data-speedx="0.32" data-speedy="0.26" data-speedz="2.1" data-rotation="0.26">
+            <svg class="w-[115%] h-[115%]" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="foreground-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" class="fore-peak-top" stop-color="#0a4040"/>
+                        <stop offset="100%" class="fore-peak-bottom" stop-color="#010404"/>
+                    </linearGradient>
+                </defs>
+                <path d="M-100 900 L-20 400 L80 650 L180 320 L300 610 C320 610, 380 400, 410 380 C440 360, 480 500, 500 580 L620 280 L760 620 L900 200 L1050 590 L1180 150 L1320 540 L1480 100 L1600 900 Z" fill="url(#foreground-grad)"/>
+                <path d="M-20 400 L-40 550 L0 510 Z" fill="#031e1e"/>
+                <path d="M180 320 L160 470 L200 430 Z" fill="#031e1e"/>
+                <path d="M620 280 L595 440 L640 390 Z" fill="#031e1e"/>
+                <path d="M900 200 L875 380 L920 330 Z" fill="#031e1e"/>
+                <path d="M1180 150 L1155 330 L1200 280 Z" fill="#031e1e"/>
+                <path d="M1480 100 L1455 280 L1500 230 Z" fill="#031e1e"/>
+            </svg>
+        </div>
+
+        <div class="parallax-layer flex items-center justify-center" data-speedx="0.38" data-speedy="0.32" data-speedz="2.6" data-rotation="0.32">
+            <svg class="w-[120%] h-[120%]" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 0 C100 50, 250 80, 320 0 Z" class="fore-peak-top" fill="currentColor" opacity="0.95" style="color: #052626;"/>
+                <path d="M1120 0 C1190 80, 1340 50, 1440 0 Z" class="fore-peak-top" fill="currentColor" opacity="0.95" style="color: #052626;"/>
+                <path d="M50 0 C80 60, 100 120, 90 180" stroke="#010404" stroke-width="4" stroke-linecap="round"/>
+                <path d="M60 180 L50 200 L70 195 Z" fill="#010404"/>
+                <path d="M1380 0 C1350 70, 1340 140, 1360 210" stroke="#010404" stroke-width="4" stroke-linecap="round"/>
+                <path d="M1360 210 L1375 228 L1350 220 Z" fill="#010404"/>
+            </svg>
+        </div>
+
+    </main>
+
+    <footer class="w-full px-6 md:px-12 py-8 flex flex-col md:flex-row justify-between items-center gap-6 z-50 relative">
+        <div class="flex items-center gap-4 glass-panel px-5 py-3 rounded-full shadow-lg">
+            <span class="text-[10px] text-emerald-100/50 uppercase tracking-widest">Environment</span>
+            <div class="flex gap-2">
+                <button onclick="setTheme('mist')" class="theme-btn w-6 h-6 rounded-full bg-[#143b3b] border-2 border-emerald-400 cursor-pointer transition-all hover:scale-110" title="Misty Dawn"></button>
+                <button onclick="setTheme('sunset')" class="theme-btn w-6 h-6 rounded-full bg-[#522a18] border-2 border-transparent cursor-pointer transition-all hover:scale-110" title="Amber Twilight"></button>
+                <button onclick="setTheme('night')" class="theme-btn w-6 h-6 rounded-full bg-[#0a1128] border-2 border-transparent cursor-pointer transition-all hover:scale-110" title="Midnight Peak"></button>
+            </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center text-center pointer-events-none">
+            <p class="text-[10px] text-emerald-100/40 uppercase tracking-[0.3em] mb-1">Interactive Simulation</p>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="motion-detector-text" class="text-[11px] text-emerald-100/80 font-mono tracking-widest uppercase">Awaiting Movement</span>
+            </div>
+        </div>
+
+        <div class="flex gap-4 glass-panel px-5 py-3 rounded-full shadow-lg">
+            <button id="toggle-autopilot" class="text-[10px] text-emerald-400 font-bold uppercase tracking-widest flex items-center gap-2 hover:text-white transition-colors">
+                <span class="w-2 h-2 rounded-full bg-emerald-400" id="autopilot-indicator"></span>
+                Autopilot: <span id="autopilot-status">ON</span>
+            </button>
+            <span class="text-emerald-100/20">|</span>
+            <button onclick="resetPosition()" class="text-[10px] text-emerald-100/60 uppercase tracking-widest hover:text-emerald-400 transition-colors">
+                Reset View
+            </button>
+        </div>
+    </footer>
+
+    <div class="absolute bottom-28 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-1 z-50 pointer-events-none opacity-80 md:hidden">
+        <svg class="w-5 h-5 text-emerald-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14"/></svg>
+        <span class="text-[9px] text-emerald-100/40 uppercase tracking-[0.3em]">Drag to Explore Depth</span>
+    </div>
+
+    <script>
+        const parallax_el = document.querySelectorAll(".parallax-layer");
+        const viewport = document.getElementById("parallax-viewport");
+        const motionText = document.getElementById("motion-detector-text");
+        const audioBtn = document.getElementById("toggle-audio");
+        const audioOnIcon = document.getElementById("audio-icon-on");
+        const audioOffIcon = document.getElementById("audio-icon-off");
+        const autopilotBtn = document.getElementById("toggle-autopilot");
+        const autopilotIndicator = document.getElementById("autopilot-indicator");
+        const autopilotStatus = document.getElementById("autopilot-status");
+
+        let xValue = 0;
+        let yValue = 0;
+        let rotateDegree = 0;
+        let targetXValue = 0;
+        let targetYValue = 0;
+        let targetRotateDegree = 0;
+
+        let autopilot = true;
+        let autopilotTime = 0;
+        let lastInteractionTime = Date.now();
+
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+
+        let synth = null;
+        let audioStarted = false;
+        let audioCtx = null;
+        let ambientOsc = null;
+        let filterNode = null;
+
+        const themes = {
+            mist: {
+                bgFrom: '#030909',
+                bgTo: '#081a1a',
+                skyCenter: '#205c5c',
+                skyOuter: '#040d0d',
+                sunGlow: '#d1fae5',
+                sunCore: '#ffffff',
+                sunGlowOpacity: '0.15',
+                farPeakTop: '#143b3b',
+                farPeakBottom: '#040d0d',
+                midPeakTop: '#124a4a',
+                midPeakBottom: '#030a0a',
+                nearPeakTop: '#0d5252',
+                nearPeakBottom: '#020707',
+                forePeakTop: '#0a4040',
+                forePeakBottom: '#010404',
+                mistStop: '#3b7373',
+                textAccent: 'text-emerald-400',
+                themeBtnIndex: 0
+            },
+            sunset: {
+                bgFrom: '#120405',
+                bgTo: '#2b0c0f',
+                skyCenter: '#5c2a18',
+                skyOuter: '#120405',
+                sunGlow: '#fed7aa',
+                sunCore: '#ffedd5',
+                sunGlowOpacity: '0.25',
+                farPeakTop: '#3b1612',
+                farPeakBottom: '#120405',
+                midPeakTop: '#4a1b15',
+                midPeakBottom: '#0a0202',
+                nearPeakTop: '#5c221a',
+                nearPeakBottom: '#060101',
+                forePeakTop: '#4c1912',
+                forePeakBottom: '#030000',
+                mistStop: '#733c25',
+                textAccent: 'text-orange-400',
+                themeBtnIndex: 1
+            },
+            night: {
+                bgFrom: '#01040a',
+                bgTo: '#051124',
+                skyCenter: '#0b2447',
+                skyOuter: '#01040a',
+                sunGlow: '#93c5fd',
+                sunCore: '#e0f2fe',
+                sunGlowOpacity: '0.1',
+                farPeakTop: '#07162c',
+                farPeakBottom: '#01040a',
+                midPeakTop: '#0d2547',
+                midPeakBottom: '#010205',
+                nearPeakTop: '#0f3261',
+                nearPeakBottom: '#000002',
+                forePeakTop: '#144272',
+                forePeakBottom: '#000000',
+                mistStop: '#1d4ed8',
+                textAccent: 'text-blue-400',
+                themeBtnIndex: 2
+            }
+        };
+
+        function initSynth() {
+            if (audioStarted) return;
+            try {
+                window.AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                
+                filterNode = audioCtx.createBiquadFilter();
+                filterNode.type = 'lowpass';
+                filterNode.frequency.setValueAtTime(350, audioCtx.currentTime);
+                filterNode.Q.setValueAtTime(1, audioCtx.currentTime);
+
+                ambientOsc = audioCtx.createOscillator();
+                ambientOsc.type = 'triangle';
+                ambientOsc.frequency.setValueAtTime(55, audioCtx.currentTime);
+
+                let modulator = audioCtx.createOscillator();
+                modulator.frequency.setValueAtTime(0.08, audioCtx.currentTime);
+                let modulatorGain = audioCtx.createGain();
+                modulatorGain.gain.setValueAtTime(8, audioCtx.currentTime);
+
+                let mainGain = audioCtx.createGain();
+                mainGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+
+                modulator.connect(modulatorGain);
+                modulatorGain.connect(ambientOsc.frequency);
+                ambientOsc.connect(filterNode);
+                filterNode.connect(mainGain);
+                mainGain.connect(audioCtx.destination);
+
+                ambientOsc.start();
+                modulator.start();
+                audioStarted = true;
+                audioOnIcon.classList.remove('hidden');
+                audioOffIcon.classList.add('hidden');
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+
+        audioBtn.addEventListener('click', () => {
+            if (!audioStarted) {
+                initSynth();
+            } else {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                    audioOnIcon.classList.remove('hidden');
+                    audioOffIcon.classList.add('hidden');
+                } else if (audioCtx.state === 'running') {
+                    audioCtx.suspend();
+                    audioOnIcon.classList.add('hidden');
+                    audioOffIcon.classList.remove('hidden');
+                }
+            }
+        });
+
+        function setTheme(themeKey) {
+            const theme = themes[themeKey];
+            if (!theme) return;
+
+            document.getElementById('atmosphere-bg').style.background = `linear-gradient(to top, ${theme.bgFrom}, ${theme.bgTo})`;
+
+            document.querySelectorAll('.sky-center-stop').forEach(el => el.setAttribute('stop-color', theme.skyCenter));
+            document.querySelectorAll('.sky-outer-stop').forEach(el => el.setAttribute('stop-color', theme.skyOuter));
+            document.querySelectorAll('.sun-glow').forEach(el => {
+                el.setAttribute('fill', theme.sunGlow);
+                el.setAttribute('opacity', theme.sunGlowOpacity);
+            });
+            document.querySelectorAll('.sun-core').forEach(el => el.setAttribute('fill', theme.sunCore));
+
+            document.querySelectorAll('.far-peak-top').forEach(el => el.setAttribute('stop-color', theme.farPeakTop));
+            document.querySelectorAll('.far-peak-bottom').forEach(el => el.setAttribute('stop-color', theme.farPeakBottom));
+            document.querySelectorAll('.mid-peak-top').forEach(el => el.setAttribute('stop-color', theme.midPeakTop));
+            document.querySelectorAll('.mid-peak-bottom').forEach(el => el.setAttribute('stop-color', theme.midPeakBottom));
+            document.querySelectorAll('.near-peak-top').forEach(el => el.setAttribute('stop-color', theme.nearPeakTop));
+            document.querySelectorAll('.near-peak-bottom').forEach(el => el.setAttribute('stop-color', theme.nearPeakBottom));
+            document.querySelectorAll('.fore-peak-top').forEach(el => {
+                if (el.tagName === 'path') {
+                    el.style.color = theme.forePeakTop;
+                } else {
+                    el.setAttribute('stop-color', theme.forePeakTop);
+                }
+            });
+            document.querySelectorAll('.fore-peak-bottom').forEach(el => el.setAttribute('stop-color', theme.forePeakBottom));
+
+            document.querySelectorAll('.mist-fill').forEach(el => {
+                const gradId = el.getAttribute('fill').replace('url(#', '').replace(')', '');
+                const grad = document.getElementById(gradId);
+                if (grad) {
+                    grad.children[0].setAttribute('stop-color', theme.mistStop);
+                    grad.children[1].setAttribute('stop-color', theme.bgTo);
+                    grad.children[2]?.setAttribute('stop-color', theme.bgFrom);
+                }
+            });
+
+            document.querySelectorAll('.theme-btn').forEach((btn, idx) => {
+                if (idx === theme.themeBtnIndex) {
+                    btn.classList.add('border-emerald-400');
+                    btn.classList.remove('border-transparent');
+                } else {
+                    btn.classList.remove('border-emerald-400');
+                    btn.classList.add('border-transparent');
+                }
+            });
+
+            const subtitle = document.querySelector('main span');
+            if (subtitle) {
+                subtitle.className = `text-xs md:text-sm tracking-[0.8em] font-semibold mb-3 uppercase drop-shadow-lg ${theme.textAccent}`;
+            }
+
+            if (audioCtx && filterNode && audioStarted) {
+                let frequencyValue = 350;
+                if (themeKey === 'sunset') frequencyValue = 280;
+                if (themeKey === 'night') frequencyValue = 200;
+                filterNode.frequency.exponentialRampToValueAtTime(frequencyValue, audioCtx.currentTime + 1.5);
+            }
+        }
+
+        function updateParallax(cursorX) {
+            xValue = xValue + (targetXValue - xValue) * 0.1;
+            yValue = yValue + (targetYValue - yValue) * 0.1;
+            rotateDegree = rotateDegree + (targetRotateDegree - rotateDegree) * 0.1;
+
+            parallax_el.forEach((el) => {
+                let speedx = parseFloat(el.dataset.speedx) || 0;
+                let speedy = parseFloat(el.dataset.speedy) || 0;
+                let speedz = parseFloat(el.dataset.speedz) || 0;
+                let rotationspeed = parseFloat(el.dataset.rotation) || 0;
+
+                let elLeft = window.innerWidth / 2;
+                let isInLeft = elLeft < window.innerWidth / 2 ? 1 : -1;
+                let zValue = (cursorX - elLeft) * isInLeft * 0.1;
+
+                el.style.transform = `
+                    translate3d(-50%, -50%, 0)
+                    perspective(2300px)
+                    translateZ(${zValue * speedz}px)
+                    rotateY(${rotateDegree * rotationspeed}deg)
+                    translateX(${xValue * speedx}px)
+                    translateY(${yValue * speedy}px)
+                `;
+            });
+        }
+
+        function handleCoordinates(clientX, clientY) {
+            targetXValue = clientX - window.innerWidth / 2;
+            targetYValue = clientY - window.innerHeight / 2;
+            targetRotateDegree = (targetXValue / (window.innerWidth / 2)) * 20;
+            
+            motionText.innerText = `X: ${Math.round(targetXValue)} | Y: ${Math.round(targetYValue)}`;
+            lastInteractionTime = Date.now();
+            if (autopilot) {
+                setAutopilot(false);
+            }
+        }
+
+        window.addEventListener("mousemove", (e) => {
+            handleCoordinates(e.clientX, e.clientY);
+        });
+
+        window.addEventListener("touchstart", (e) => {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            if (!audioStarted && audioCtx) {
+                initSynth();
+            }
+        });
+
+        window.addEventListener("touchmove", (e) => {
+            if (!isDragging) return;
+            const touchX = e.touches[0].clientX;
+            const touchY = e.touches[0].clientY;
+            handleCoordinates(touchX, touchY);
+        });
+
+        window.addEventListener("touchend", () => {
+            isDragging = false;
+        });
+
+        function setAutopilot(state) {
+            autopilot = state;
+            if (autopilot) {
+                autopilotIndicator.classList.remove('bg-red-400');
+                autopilotIndicator.classList.add('bg-emerald-400');
+                autopilotStatus.innerText = "ON";
+            } else {
+                autopilotIndicator.classList.remove('bg-emerald-400');
+                autopilotIndicator.classList.add('bg-red-400');
+                autopilotStatus.innerText = "OFF";
+            }
+        }
+
+        autopilotBtn.addEventListener('click', () => {
+            setAutopilot(!autopilot);
+        });
+
+        function resetPosition() {
+            targetXValue = 0;
+            targetYValue = 0;
+            targetRotateDegree = 0;
+            setAutopilot(false);
+            motionText.innerText = "VIEW RESET";
+        }
+
+        window.addEventListener("deviceorientation", (e) => {
+            if (e.beta === null || e.gamma === null) return;
+            let x = e.gamma * 8;
+            let y = (e.beta - 45) * 8;
+            targetXValue = x;
+            targetYValue = y;
+            targetRotateDegree = (x / 180) * 20;
+            motionText.innerText = "GYRO ACTIVE";
+            if (autopilot) {
+                setAutopilot(false);
+            }
+        }, true);
+
+        function tick() {
+            let cursorX = window.innerWidth / 2 + xValue;
+
+            if (autopilot) {
+                autopilotTime += 0.015;
+                targetXValue = Math.sin(autopilotTime) * (window.innerWidth * 0.15);
+                targetYValue = Math.cos(autopilotTime * 0.7) * (window.innerHeight * 0.08);
+                targetRotateDegree = Math.sin(autopilotTime) * 12;
+                motionText.innerText = "AUTOPILOT SCANNING";
+            } else {
+                if (Date.now() - lastInteractionTime > 8000) {
+                    setAutopilot(true);
+                }
+            }
+
+            updateParallax(cursorX);
+            requestAnimationFrame(tick);
+        }
+
+        window.addEventListener('load', () => {
+            updateParallax(window.innerWidth / 2);
+            requestAnimationFrame(tick);
+        });
+    </script>
+</body>
+</html>
